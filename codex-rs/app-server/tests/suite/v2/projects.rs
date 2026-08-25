@@ -4,7 +4,9 @@ use anyhow::Result;
 use app_test_support::MockResponsesConfig;
 use app_test_support::TestAppServer;
 use app_test_support::create_mock_responses_server_repeating_assistant;
+use codex_app_server_protocol::ClientInfo;
 use codex_app_server_protocol::ClientRequest;
+use codex_app_server_protocol::InitializeCapabilities;
 use codex_app_server_protocol::JSONRPCError;
 use codex_app_server_protocol::JSONRPCMessage;
 use codex_app_server_protocol::ProjectChangeType;
@@ -46,6 +48,70 @@ use codex_utils_absolute_path::AbsolutePathBuf;
 use pretty_assertions::assert_eq;
 use tempfile::TempDir;
 use uuid::Uuid;
+
+#[tokio::test]
+async fn project_list_is_stable_and_includes_projects_without_threads() -> Result<()> {
+    let responses = create_mock_responses_server_repeating_assistant("Done").await;
+    let codex_home = TempDir::new()?;
+    MockResponsesConfig::new(&responses.uri())
+        .enable_feature(Feature::Sqlite)
+        .write(codex_home.path())?;
+    let mut server = TestAppServer::builder()
+        .with_codex_home(codex_home.path())
+        .build_initialized()
+        .await?;
+
+    let created: ProjectCreateResponse = server
+        .request(|request_id| ClientRequest::ProjectCreate {
+            request_id,
+            params: ProjectCreateParams {
+                name: "Empty project".to_string(),
+                roots: Vec::new(),
+                metadata: None,
+                idempotency_key: "empty-project".to_string(),
+            },
+        })
+        .await?;
+    drop(server);
+
+    let mut server = TestAppServer::builder()
+        .with_codex_home(codex_home.path())
+        .without_auto_env()
+        .build()
+        .await?;
+    let initialized = server
+        .initialize_with_capabilities(
+            ClientInfo {
+                name: "stable-project-list-test".to_string(),
+                title: None,
+                version: "0.1.0".to_string(),
+            },
+            Some(InitializeCapabilities {
+                experimental_api: false,
+                ..Default::default()
+            }),
+        )
+        .await?;
+    assert!(matches!(initialized, JSONRPCMessage::Response(_)));
+
+    let listed: ProjectListResponse = server
+        .request(|request_id| ClientRequest::ProjectList {
+            request_id,
+            params: ProjectListParams {
+                cursor: None,
+                limit: Some(10),
+            },
+        })
+        .await?;
+    assert_eq!(
+        listed,
+        ProjectListResponse {
+            data: vec![created.project],
+            next_cursor: None,
+        }
+    );
+    Ok(())
+}
 
 #[tokio::test]
 async fn projects_persist_and_assign_threads() -> Result<()> {

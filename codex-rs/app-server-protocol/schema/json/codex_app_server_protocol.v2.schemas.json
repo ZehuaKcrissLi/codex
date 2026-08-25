@@ -2070,6 +2070,30 @@
             },
             "method": {
               "enum": [
+                "project/list"
+              ],
+              "title": "Project/listRequestMethod",
+              "type": "string"
+            },
+            "params": {
+              "$ref": "#/definitions/ProjectListParams"
+            }
+          },
+          "required": [
+            "id",
+            "method",
+            "params"
+          ],
+          "title": "Project/listRequest",
+          "type": "object"
+        },
+        {
+          "properties": {
+            "id": {
+              "$ref": "#/definitions/RequestId"
+            },
+            "method": {
+              "enum": [
                 "threadSection/list"
               ],
               "title": "ThreadSection/listRequestMethod",
@@ -12995,6 +13019,49 @@
         "projectId"
       ],
       "title": "ProjectChangedNotification",
+      "type": "object"
+    },
+    "ProjectListParams": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "properties": {
+        "cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "limit": {
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "title": "ProjectListParams",
+      "type": "object"
+    },
+    "ProjectListResponse": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "properties": {
+        "data": {
+          "items": {
+            "$ref": "#/definitions/Project"
+          },
+          "type": "array"
+        },
+        "nextCursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "ProjectListResponse",
       "type": "object"
     },
     "ProjectRoot": {
