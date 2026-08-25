@@ -384,6 +384,8 @@ export type { ProcessTerminalSize } from "./ProcessTerminalSize";
 export type { Project } from "./Project";
 export type { ProjectChangeType } from "./ProjectChangeType";
 export type { ProjectChangedNotification } from "./ProjectChangedNotification";
+export type { ProjectListParams } from "./ProjectListParams";
+export type { ProjectListResponse } from "./ProjectListResponse";
 export type { ProjectRoot } from "./ProjectRoot";
 export type { QueuedSubmission } from "./QueuedSubmission";
 export type { RateLimitReachedType } from "./RateLimitReachedType";

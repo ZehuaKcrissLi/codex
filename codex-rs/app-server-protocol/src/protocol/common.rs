@@ -704,7 +704,6 @@ client_request_definitions! {
         serialization: None,
         response: v2::ThreadListResponse,
     },
-    #[experimental("project/list")]
     ProjectList => "project/list" {
         params: v2::ProjectListParams,
         serialization: global_shared_read("projects"),
